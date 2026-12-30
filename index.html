@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future self planner</title>
+<meta name="description" content="A scrapbook-style college planner for high school students, shown with a made-up student and random sample results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light;--ink:#4a1230;--berry:#8f2447;--pink:#ff7fae;--teal:#11756f;--line:#f3cfdd}
+body{margin:0;background:#fff8f3;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h2{font:italic 700 clamp(28px,4vw,40px)/1.1 "Playfair Display",Georgia,serif;color:var(--berry);margin:0 0 6px}
+h3{font:600 21px/1.25 Fredoka,Nunito,sans-serif;margin:0 0 8px}p{margin:0 0 12px;max-width:68ch}
+button,.btn{min-height:44px;border:0;border-radius:12px;padding:9px 18px;background:var(--berry);color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}
+button.quiet{background:#fbe1ea;color:var(--berry)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #11756f;outline-offset:3px}
+input,select,textarea{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink);font:16px Nunito,sans-serif}input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--teal)}label{font-weight:700}
+nav{position:sticky;top:0;z-index:9;background:var(--berry);display:flex;overflow-x:auto;padding:0 max(3vw,8px)}nav button{background:none;border-radius:0;flex:none;min-height:52px}nav button[aria-current=true]{background:#fff8f3;color:var(--berry)}
+main{max-width:1160px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 64px}section[hidden]{display:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 20px}.main{background:var(--berry);color:#fff;border:0}.main button{background:#ffd978;color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span{flex:1;overflow-wrap:anywhere}.row.done span{text-decoration:line-through;opacity:.75}
+form.add{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}form.add>div{flex:1 1 120px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 30px;margin:0 0 20px}.nums b{display:block;font:700 40px/1.1 Fredoka,sans-serif;color:var(--berry)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px 12px;margin-top:22px}
+.wall button{position:relative;min-height:92px;text-align:left;background:#fbe1ea;color:var(--ink);border-radius:8px;box-shadow:inset 0 -7px 0 rgba(120,30,70,.1);font-weight:700;line-height:1.3}.wall button::before,.wall button::after{content:"";position:absolute;top:-8px;width:24%;height:9px;border-radius:4px 4px 0 0;background:inherit}.wall button::before{left:14%}.wall button::after{right:14%}.wall button[aria-pressed=true]{background:var(--k);box-shadow:inset 0 -7px 0 rgba(0,0,0,.14)}.wall small{display:block;font-weight:400}
+.bar{margin:0 0 14px}.bar div{display:flex;height:30px;border-radius:8px;overflow:hidden;background:#fbe9ef}.bar i{font:800 14px/30px Nunito,sans-serif;padding-left:8px;color:#fff}.bar i:first-child{background:#8f2447}.bar i:last-child{background:#11756f}.bar p{display:flex;justify-content:space-between;gap:8px;margin:0 0 4px;font-weight:700;max-width:none}
+.week{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,30px);gap:6px;align-items:center;padding:8px 0}.week button{width:30px;min-height:30px;height:30px;padding:0;border-radius:50%;background:#fbe1ea}.week button[aria-pressed=true]{background:var(--teal)}.week b{text-align:center}
+.meme{border-radius:18px;padding:22px;min-height:190px;display:grid;align-content:space-between;gap:14px;color:#fff;font:700 23px/1.2 Fredoka,sans-serif}.memes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.note{background:#fff;color:var(--ink);text-align:center;padding:12px 16px;margin:0}.note p{margin:0 auto}
+.scrap{color:#4a1230;color-scheme:light;background:radial-gradient(circle,rgba(255,255,255,.75) 2.5px,transparent 3px) 0 0/34px 34px,linear-gradient(165deg,#ff9fc4 0,#ffc3b0 45%,#ffe3a8 68%,#8fe3dc 100%);padding:26px max(4vw,14px) 0;overflow:hidden;position:relative}
+.scwrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.5fr) minmax(0,1fr);gap:10px 26px;align-items:center;position:relative}
+.scmid{text-align:center}.scrap h1{display:inline-block;margin:0;padding:12px 34px 16px;background:#fffaf3;border:2px solid #d8a93a;outline:2px solid #fffaf3;border-radius:6px;font:italic 700 clamp(34px,5vw,60px)/1.05 "Playfair Display",Georgia,serif;color:#8f2447;box-shadow:0 8px 18px rgba(120,30,70,.25);transform:rotate(-1.5deg)}
+.scrap .sub{font:600 clamp(20px,2.3vw,26px)/1.2 Caveat,cursive;margin:14px auto 12px;color:#4a1230;max-width:32ch}
+.scene{position:relative;margin:18px 0 0;padding:10px;border-radius:10px;background:linear-gradient(135deg,#fff1c2,#d8a93a 30%,#fff3cf 52%,#c08a1e 78%,#ffe9a8);box-shadow:0 12px 26px rgba(120,30,70,.3)}.scene svg{display:block;width:100%;height:auto;aspect-ratio:16/8.2;border-radius:4px}
+.tape{position:absolute;width:96px;height:26px;background:repeating-linear-gradient(45deg,#ff8fb8 0 8px,#ffc1d8 8px 16px);opacity:.92;z-index:2}.scene .tape{top:-12px;left:-20px;transform:rotate(-28deg)}.scene .tape+.tape{left:auto;right:-20px;transform:rotate(28deg)}
+.scol{display:grid;gap:22px;justify-items:center}
+.pola{position:relative;display:block;width:min(100%,230px);background:#fffdf8;color:#4a1230;border-radius:4px;padding:10px 10px 8px;box-shadow:0 8px 18px rgba(120,30,70,.28);transform:rotate(var(--r));font:600 21px/1.15 Caveat,cursive;transition:transform .2s}.pola:hover,.pola:focus-visible{transform:rotate(0) scale(1.04)}
+.pola svg{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:var(--p,50% 50%);border-radius:2px;margin-bottom:6px}.pola .tape{top:-13px;left:50%;margin-left:-40px;width:80px;height:24px;transform:rotate(-4deg)}
+.scgo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.scgo .btn,.scgo button{min-height:52px;border-radius:14px;font-size:18px;padding:12px 24px;text-decoration:none;display:inline-flex;align-items:center}.scgo button{background:linear-gradient(135deg,#ffe08a,#f6c23a 55%,#ffe9a8);color:#4a1230;box-shadow:0 5px 0 #b57d12}.scgo .btn{background:#fffaf3;color:#8f2447;box-shadow:0 5px 0 #e39ab6}
+.scfriends{grid-column:1/-1;display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,2.4vw,34px);margin-top:14px;min-height:130px}.scfriends svg{background:none;padding:0;box-shadow:none;line-height:0}#me{width:clamp(84px,11vw,130px);height:clamp(110px,14vw,165px)}
+#say{grid-column:1/-1;max-width:none;text-align:center;margin:10px 0 0;font:600 24px/1.25 Caveat,cursive;min-height:1.3em}
+.lego{grid-column:1/-1;display:flex;justify-content:center;margin:12px calc(-1*max(4vw,14px)) 0;padding-top:12px;gap:0}.lego b{flex:1 1 0;max-width:180px;position:relative;height:60px;display:grid;place-items:center;background:var(--k);color:#fff;font:700 30px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.2);box-shadow:inset 0 -9px 0 rgba(0,0,0,.16),inset 0 4px 0 rgba(255,255,255,.35)}.lego b::before,.lego b::after{content:"";position:absolute;top:-11px;width:28%;height:12px;border-radius:5px 5px 0 0;background:inherit;box-shadow:inset 0 4px 0 rgba(255,255,255,.35)}.lego b::before{left:14%}.lego b::after{right:14%}
+.spk{position:absolute;width:var(--s);height:var(--s);background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);pointer-events:none;z-index:3;animation:spk 2.4s ease-in-out infinite;animation-delay:var(--d)}.spk.g{background:#fff0a8}@keyframes spk{0%,100%{opacity:.15;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+@media(max-width:760px){.scrap{padding-top:20px}.scwrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.scmid{grid-column:1/-1;order:-1}.scol{gap:22px}.scrap h1{padding:10px 20px 14px}.pola{font-size:19px;padding:8px 8px 6px}.scene .tape{left:-10px}.scene .tape+.tape{right:-10px}.lego b{font-size:24px;height:50px}}
+@media(prefers-reduced-motion:reduce){.spk{animation:none;opacity:.8}.pola{transition:none}}
+
+.scrap h1{overflow-wrap:anywhere}#me svg,.scfriends svg{width:100%;height:100%}.scfriends>div{width:clamp(84px,11vw,130px);height:clamp(110px,14vw,160px)}
+@media(max-width:420px){.week{grid-template-columns:minmax(0,1fr) repeat(7,26px);gap:4px}.week button{width:26px;min-height:26px;height:26px}}
+</style>
+</head>
+<body>
+<header class="scrap" id="scrap"><div class="scwrap">
+ <div class="scol" id="left"></div>
+ <div class="scmid"><h1 id="title">Future self</h1><p class="sub" id="sub"></p>
+  <div class="scgo"><button type="button" id="shuffle">Shuffle results</button><button type="button" id="own" class="btn">Start my own</button></div>
+  <div class="scene"><span class="tape"></span><span class="tape"></span>
+   <svg viewBox="0 0 640 328" role="img" aria-label="A pink convertible parked on a beach at sunset">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff8fb8"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5cc9c4"/><stop offset="1" stop-color="#2a9d9a"/></linearGradient><linearGradient id="car" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff7fb0"/><stop offset="1" stop-color="#d93d7c"/></linearGradient></defs>
+    <path fill="url(#sky)" d="M0 0h640v210H0z"/><circle cx="450" cy="150" r="62" fill="#fff3cf"/>
+    <g fill="#f29ab0"><path d="M0 120h44v-34h38v34h22V64h46v56h26V96h40v98H0z"/><path d="M560 194v-84h30V80h50v114z"/></g>
+    <path fill="url(#sea)" d="M0 184h640v56H0z"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" d="M392 200h110M410 212h76M60 206h70"/>
+    <path fill="#ffe3ae" d="M0 232q170-22 330-4t310-6v106H0z"/><path fill="#f2c688" d="M0 296q220-18 640 0v32H0z"/>
+    <g id="palm"><path fill="#a8683f" d="M84 270q14-80 2-158l12-2q18 82 8 160z"/><g fill="#1f8a72"><path d="M92 112Q46 70 8 112q46-20 84 6z"/><path d="M92 112Q70 54 20 58q48 12 68 58z"/><path d="M92 112q44-46 88-4-48-18-88 10z"/><path d="M92 112q14-56 68-56-48 14-62 60z"/></g></g><use href="#palm" transform="translate(690 18) scale(-1 1)"/>
+    <ellipse cx="318" cy="290" rx="190" ry="13" fill="#c98f56" opacity=".55"/>
+    <path fill="#7b2447" d="M262 196l34-46h12l-26 50z"/><path fill="#bfeef0" d="M272 194l28-38h4l-20 40z"/><path fill="#fff3e6" d="M296 196q4-26 26-22l10 22zM372 196q4-26 26-22l10 22z"/>
+    <path fill="url(#car)" d="M126 262q-8-44 34-50l106-18h170q56 2 78 26 14 16 8 42z"/><path fill="#ffb7d1" d="M160 218l108-18h166q34 2 56 14-120-8-330 4z"/><path stroke="#a82a5c" stroke-width="3" fill="none" d="M286 204l6 52h108l8-54"/><path fill="#fff3cf" d="M134 226l26-4-4 16h-24z"/><path fill="#fff" d="M120 254h404v9H120z"/>
+    <g><circle cx="206" cy="264" r="32" fill="#3d1026"/><circle cx="206" cy="264" r="19" fill="#fff"/><circle cx="206" cy="264" r="7" fill="#d8a93a"/><circle cx="448" cy="264" r="32" fill="#3d1026"/><circle cx="448" cy="264" r="19" fill="#fff"/><circle cx="448" cy="264" r="7" fill="#d8a93a"/></g>
+   </svg></div></div>
+ <div class="scol" id="right"></div>
+ <div class="scfriends" aria-hidden="true" id="friends"></div>
+ <p id="say" aria-live="polite">Tap a picture. They have opinions.</p>
+ <div class="lego" aria-hidden="true" id="bricksRow"></div></div></header>
+<div class="note"><p id="mode"></p></div>
+<nav aria-label="Main" id="tabs"></nav>
+<main>
+<section id="v-today"><h2>Today</h2><div class="nums" id="nums"></div><div class="two"><div class="card main"><h3>Today's one thing</h3><p id="one"></p><button type="button" id="oneDone">I did it</button></div>
+ <div class="card"><h3>My list</h3><div id="list"></div><form class="add" id="listForm"><div style="flex-basis:200px"><label for="listText">Add something</label><input id="listText" maxlength="80" required placeholder="Read chapter 4"></div><button>Add</button></form></div></div></section>
+<section id="v-plan" hidden><h2>Brick by brick</h2><p>Twelve steps from junior winter to senior fall. Tap a brick once it's built.</p><div class="wall" id="wall"></div></section>
+<section id="v-scores" hidden><h2>Practice scores</h2><p>Reading and Writing plus Math, 200 to 800 each. One test isn't a pattern, so look at the direction.</p><div class="two"><div class="card" id="bars"></div><form class="card" id="scoreForm"><h3>Add a score</h3><p><label for="sDate">Date</label><input id="sDate" type="date" required></p><p><label for="sR">Reading and Writing</label><input id="sR" type="number" min="200" max="800" step="10" required></p><p><label for="sM">Math</label><input id="sM" type="number" min="200" max="800" step="10" required></p><button>Add score</button></form></div></section>
+<section id="v-habits" hidden><h2>Little habits</h2><p>This week, Monday to Sunday. A missed day is just a blank dot.</p><div class="card" id="habits"></div></section>
+<section id="v-memes" hidden><h2>Emotional support memes</h2><div class="memes" id="memes"></div></section>
+<section id="v-save" hidden><h2>Backup</h2><p>Your own planner saves in this browser only. Copy this text somewhere safe, or paste an old copy and restore it.</p><label for="backup">Backup text</label><textarea id="backup" rows="7"></textarea><p style="margin-top:12px"><button type="button" id="restore">Restore from this text</button></p><p id="backMsg" aria-live="polite"></p></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='future-self-planner',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),nice=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const PLAN=[['Find my starting line','Junior winter'],['Take one full practice test','Junior winter'],['Start an error log','Junior winter'],['Pick senior classes with a counselor','Junior spring'],['Build a list: safety, target, reach','Junior spring'],['Ask two teachers for letters','Junior spring'],['Take the SAT or ACT once','Junior spring'],['Write five true essay ideas','Summer'],['Compare real costs with family','Summer'],['Draft the main essay','Summer'],['Send early applications','Senior fall'],['Say thank you to everyone','Senior fall']];
+const COLORS=['#ffb3cd','#ffd978','#9fe0da','#ffb59e','#cfc0f5','#a9d6f7'],DAYS=['M','T','W','T','F','S','S'];
+const NAMES=['Nova','Juniper','Marlowe','Indigo','Wren','Clementine'],DREAMS=['marine biologist','architect','game designer','veterinarian','pastry chef','film composer'];
+const TASKS=['Finish the lab write-up','Do 10 practice questions','Pack a bag for tomorrow','Email the club advisor','Read 12 pages','Redo two missed questions','Take a walk outside','Tidy the desk for five minutes'],HABITS=['Phone down by 10:30','Fill the water bottle','Lay out clothes','Ten minutes of reading','Stretch','Write one good thing'];
+const MEMES=[['Me after ONE algebra problem',"I'm basically a mathematician now.",'#8f2447'],['"The test is ages away"','The test: hi bestie.','#11756f'],['Opened my phone for five minutes','It is now Thursday.','#5d3f9e'],['My backpack in September vs. now','We do not speak of now.','#a34312'],['Finished my one thing before 5 PM','Someone alert the press.','#1f5f9c'],['Told myself I would rest','And then I rested. Growth.','#8a2a6b']];
+const PICS=[['Cool under pressure','A flamingo stands on one leg all day. You can do 25 minutes.','#ffd978','<path d="M112 176V120M96 176v-40" stroke="#c2436f" stroke-width="6" fill="none"/><path fill="#ff7fae" d="M52 112q0-34 44-34t54 26q-10 32-50 32t-48-24z"/><path fill="#e85c93" d="M88 100q30-10 62 4-22 22-54 14z"/><path fill="none" stroke="#ff7fae" stroke-width="15" stroke-linecap="round" d="M66 100Q36 78 58 54t10-26"/><circle cx="66" cy="30" r="13" fill="#ff7fae"/><path fill="#4a1230" d="M50 24h30v8H50z"/><path fill="#4a1230" d="M54 34l-20 12 6 6 20-8z"/>'],['Snack budget: unlimited','A donut is a circle. Circles are geometry. You are studying.','#9fe0da','<circle cx="100" cy="100" r="66" fill="#e0a05c"/><path fill="#ff7fae" d="M100 38q62 0 60 62-6 22-22 20t-16 22-28 8-26 6-18-24-12-40q4-52 62-54z"/><circle cx="100" cy="98" r="23" fill="#9fe0da"/><g stroke-width="6" stroke-linecap="round"><path stroke="#fff" d="M66 72l10 6M128 62l8 8M146 104l-2 10"/><path stroke="#ffd978" d="M96 52l10 2M60 110l4 10M118 138l10-4"/><path stroke="#5cc9c4" d="M80 136l8 6M140 84l8-4M72 92l-10 2"/></g>'],['Certified beach grader','The crab checked your work. Sideways, but thoroughly.','#a9d6f7','<path fill="#ffe3ae" d="M0 142q100-20 200 0v58H0z"/><g stroke="#d9482b" stroke-width="8" stroke-linecap="round" fill="none"><path d="M58 128l-22 18M66 140l-14 22M142 128l22 18M134 140l14 22M56 106L34 86M144 106l22-20"/></g><circle cx="30" cy="76" r="17" fill="#f2603f"/><circle cx="170" cy="76" r="17" fill="#f2603f"/><path fill="#a9d6f7" d="M30 76L20 54h18zM170 76l10-22h-18z"/><ellipse cx="100" cy="118" rx="52" ry="36" fill="#f2603f"/><path fill="#ff8d6b" d="M60 104q40-28 80 0-40-10-80 0z"/><path fill="#3d1026" d="M66 98h32v14q-16 14-32 0zM104 98h32v14q-16 14-32 0zM96 100h12v5H96z"/><path d="M88 132q12 9 24 0" stroke="#3d1026" stroke-width="4" fill="none" stroke-linecap="round"/>'],['Main character parking','Reserved for whoever finishes one small thing today.','#ffb3cd','<path fill="#fff3cf" d="M100 22l20 46 50 5-38 33 11 50-43-26-43 26 11-50-38-33 50-5z"/><path fill="#d8a93a" d="M100 40l14 34 37 4-28 24 8 37-31-19-31 19 8-37-28-24 37-4z"/><path fill="#ffe08a" d="M100 40l14 34 37 4-51 14z"/><path fill="#ffe9a8" d="M100 40v52L49 78l37-4z"/>']];
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// A made-up student. The same sample number always gives the same results.
+function sample(seed){
+ const r=rng(seed),n=(a,b)=>a+Math.floor(r()*(b-a+1)),pick=(a,k)=>{const c=[...a],o=[];while(o.length<k)o.push(c.splice(n(0,c.length-1),1)[0]);return o};
+ const built=n(2,8),count=n(3,5),scores=[];let rw=n(42,56)*10,m=n(40,55)*10;
+ for(let i=0;i<count;i++){const d=new Date();d.setDate(d.getDate()-21*(count-1-i)-3);scores.push({d:iso(d),rw,m});rw=Math.max(200,Math.min(800,rw+n(-2,5)*10));m=Math.max(200,Math.min(800,m+n(-2,6)*10))}
+ return{seed,name:pick(NAMES,1)[0],dream:pick(DREAMS,1)[0],done:PLAN.map((_,i)=>i<built),scores,list:pick(TASKS,3).map(t=>({t,done:r()<.4})),habits:pick(HABITS,3).map(t=>({t,days:DAYS.map(()=>r()<.55)}))}
+}
+const blank=()=>({mine:true,name:'My',dream:'',done:PLAN.map(()=>false),scores:[],list:[],habits:HABITS.slice(0,3).map(t=>({t,days:DAYS.map(()=>false)}))});
+// Anything read back from storage or a pasted backup is checked before it is used.
+function clean(o){
+ if(!o||typeof o!=='object'||!Array.isArray(o.done))throw 0;const b=blank(),s=(v,n)=>String(v??'').slice(0,n),ok=v=>Number.isFinite(v)&&v>=200&&v<=800;
+ b.done=PLAN.map((_,i)=>o.done[i]===true);
+ b.scores=(Array.isArray(o.scores)?o.scores:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&ok(x.rw)&&ok(x.m)).map(({d,rw,m})=>({d,rw,m}));
+ b.list=(Array.isArray(o.list)?o.list:[]).filter(x=>x&&x.t).map(x=>({t:s(x.t,80),done:x.done===true}));
+ if(Array.isArray(o.habits)&&o.habits.length)b.habits=o.habits.slice(0,6).map(h=>({t:s(h?.t,60),days:DAYS.map((_,i)=>h?.days?.[i]===true)}));return b
+}
+const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
+const roll=()=>1000+Math.floor(Math.random()*9000);
+let S=load()||sample(roll()),tab='today';
+const save=()=>{if(S.mine)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('mode').textContent="This browser isn't saving. Copy your backup before you close the page."}render()};
+const TABS={today:'Today',plan:'My plan',scores:'Scores',habits:'Habits',memes:'Memes',save:'Backup'};
+$('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button type="button" data-tab="${k}">${v}</button>`).join('');
+const pola=([cap,say,bg,art],i)=>`<button type="button" class="pola" data-say="${esc(say)}" style="--r:${[-5,4,5,-4][i]}deg"><span class="tape"></span><svg viewBox="0 0 200 200" aria-hidden="true"><path fill="${bg}" d="M0 0h200v200H0z"/>${art}</svg>${esc(cap)}</button>`;
+$('left').innerHTML=pola(PICS[0],0)+pola(PICS[1],1);$('right').innerHTML=pola(PICS[2],2)+pola(PICS[3],3);
+const person=(shirt,hair,skin)=>`<div><svg viewBox="0 0 90 120"><path fill="${hair}" d="M22 8h46v46H22z"/><path fill="${skin}" d="M27 18h36v30H27z"/><path fill="#3d1026" d="M35 30h5v7h-5zM50 30h5v7h-5z"/><path d="M38 41q7 6 14 0" stroke="#3d1026" stroke-width="3" fill="none"/><path fill="${shirt}" d="M24 50h42v34H24zM12 52h11v28H12zM67 52h11v28H67z"/><path fill="${skin}" d="M12 80h11v8H12zM67 80h11v8H67z"/><path fill="#5d6fb0" d="M26 84h17v24H26zM47 84h17v24H47z"/><path fill="#fff" d="M24 108h20v8H24zM46 108h20v8H46z"/></svg></div>`;
+$('friends').innerHTML=person('#ff7fae','#5a2b1c','#f0bd94')+person('#35b8b0','#2a1620','#a86b45')+person('#ffb02e','#c9572b','#f6d0b0');
+$('bricksRow').innerHTML=[['F','#ff7fae'],['U','#ffb02e'],['T','#35b8b0'],['U','#ff6f8f'],['R','#8f74e0'],['E','#3f9be0']].map(([t,k])=>`<b style="--k:${k}">${t}</b>`).join('');
+$('scrap').insertAdjacentHTML('afterbegin',[[3,6,26],[21,3,18],[30,17,30],[70,12,24],[80,4,20],[96,9,28],[1,44,18],[98,40,22],[23,60,24],[77,58,28],[5,82,26],[94,80,20]].map(([x,y,z],n)=>`<i class="spk${n%2?' g':''}" style="left:${x}%;top:${y}%;--s:${z}px;--d:-${n*.37}s"></i>`).join(''));
+$('memes').innerHTML=MEMES.map(([a,b,c])=>`<div class="meme" style="background:${c}"><span>${a}</span><span>${b}</span></div>`).join('');
+function render(){
+ const built=S.done.filter(Boolean).length,next=S.done.indexOf(false),last=S.scores.at(-1);
+ $('title').textContent=S.mine?'My future self':`${S.name}'s future self`;$('sub').textContent=S.mine?'One tiny brick at a time.':`Future ${S.dream}. One tiny brick at a time.`;
+ $('mode').textContent=S.mine?'This is your own planner. It saves in this browser only.':`Sample ${S.seed}: ${S.name} is a made-up student, and every result here is random. Nothing you change in a sample is saved.`;
+ $('own').textContent=S.mine?'See a sample':load()?'Open my planner':'Start my own';$('shuffle').hidden=!!S.mine;
+ $('nums').innerHTML=[[built,'bricks built'],[PLAN.length-built,'to go'],[last?last.rw+last.m:'None yet','latest practice score']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+ $('one').textContent=next<0?'Every brick is built. Go celebrate.':PLAN[next][0]+'.';$('oneDone').hidden=next<0;
+ $('list').innerHTML=S.list.map((x,i)=>`<div class="row${x.done?' done':''}"><input type="checkbox" id="l${i}" data-l="${i}"${x.done?' checked':''}><span><label for="l${i}">${esc(x.t)}</label></span><button type="button" class="quiet" data-del="${i}" aria-label="Remove ${esc(x.t)}">Remove</button></div>`).join('')||'<p>Nothing yet. One thing is enough.</p>';
+ $('wall').innerHTML=PLAN.map(([t,w],i)=>`<button type="button" data-b="${i}" aria-pressed="${S.done[i]}" style="--k:${COLORS[i%6]}">${t}<small>${S.done[i]?'Built':w}</small></button>`).join('');
+ $('bars').innerHTML=S.scores.map((x,i)=>`<div class="bar"><p><span>${nice(x.d)}</span><span>${x.rw+x.m}</span></p><div role="img" aria-label="Reading and Writing ${x.rw}, Math ${x.m}"><i style="width:${x.rw/16}%">${x.rw}</i><i style="width:${x.m/16}%">${x.m}</i></div></div>`).join('')+(S.scores.length?'<p>Left: Reading and Writing. Right: Math.</p>':'<p>No scores yet. Add your first practice test.</p>');
+ $('habits').innerHTML=`<div class="week"><span></span>${DAYS.map(d=>`<b aria-hidden="true">${d}</b>`).join('')}</div>`+S.habits.map((h,i)=>`<div class="week"><span>${esc(h.t)}</span>${h.days.map((v,j)=>`<button type="button" data-h="${i},${j}" aria-pressed="${v}" aria-label="${esc(h.t)}, day ${j+1}"></button>`).join('')}</div>`).join('');
+ $('backup').value=JSON.stringify(S);
+ for(const k in TABS)$('v-'+k).hidden=k!==tab;for(const b of $('tabs').children)b.setAttribute('aria-current',b.dataset.tab===tab)
+}
+const again=q=>document.querySelector(q)?.focus();
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab){tab=d.tab;render()}else if(d.say)$('say').textContent=d.say;
+ else if(d.b){S.done[d.b]=!S.done[d.b];save();again(`[data-b="${d.b}"]`)}
+ else if(d.del){S.list.splice(d.del,1);save();$('listText').focus()}
+ else if(d.h){const[i,j]=d.h.split(',');S.habits[i].days[j]=!S.habits[i].days[j];save();again(`[data-h="${d.h}"]`)}
+ else if(b.id==='oneDone'){S.done[S.done.indexOf(false)]=true;save()}
+ else if(b.id==='shuffle'){S=sample(roll());render()}
+ else if(b.id==='own'){S=S.mine?sample(roll()):load()||blank();S.mine?save():render()}
+ else if(b.id==='restore'){try{S=clean(JSON.parse($('backup').value));save();$('backMsg').textContent='Restored. This is now your own planner.'}catch(x){$('backMsg').textContent="That text isn't a full backup. Nothing was changed."}}
+});
+document.addEventListener('change',e=>{const l=e.target.dataset.l;if(l!==undefined){S.list[l].done=e.target.checked;save();again('#l'+l)}});
+$('listForm').addEventListener('submit',e=>{e.preventDefault();const t=$('listText').value.trim();if(!t)return;S.list.push({t,done:false});$('listText').value='';save()});
+$('scoreForm').addEventListener('submit',e=>{e.preventDefault();S.scores.push({d:$('sDate').value,rw:+$('sR').value,m:+$('sM').value});S.scores.sort((a,b)=>a.d<b.d?-1:1);e.target.reset();save()});
+render();
+}
+</script>
+</body>
+</html>
